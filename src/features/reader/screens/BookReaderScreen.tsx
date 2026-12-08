@@ -34,7 +34,11 @@ import {
 } from '@/services/bookVault';
 import { useBookKept } from '@/hooks/useBookVault';
 import { isAbortError } from '@/services/pdf';
-import { readsRightToLeft } from '@/services/script';
+import {
+  isReaderBindingReady,
+  readsRightToLeft,
+  resolveReaderLanguage,
+} from '@/services/script';
 import {
   flushPositions,
   getPosition,
@@ -80,12 +84,13 @@ const PUSH_DEBOUNCE_MS = 1500;
  * and a download whose size the server withheld sat on "0%" until it landed.
  *
  * So the transfer owns the ring up to `TRANSFER_SHARE`, and from there the
- * ring eases towards 99 on a clock — closing a fixed fraction of the gap
- * each tick, so it visibly keeps moving and never quite arrives — until the
- * document says it is up, which is the only thing that draws 100.
+ * ring eases towards a soft prepare ceiling — closing a fixed fraction of
+ * the gap each tick, never implying "almost done" at 99 — until the first
+ * page paints, which is the only thing that draws 100.
  */
 const TRANSFER_SHARE = 88;
-const RENDER_CEILING = 99;
+/** Soft cap while Pdfium prepares pages — never sit on 99. */
+const RENDER_CEILING = 94;
 const RENDER_TICK_MS = 100;
 const RENDER_EASE = 0.06;
 
@@ -190,7 +195,9 @@ function BookReader() {
   const bookId = route.params.bookId;
   /** Hint from Discovery/detail when the catalogue already knew free vs paid. */
   const routeIsPremium = route.params.isPremium;
-  const { data: book } = useBook(bookId);
+  /** Binding hint from any opener that already held a catalog row. */
+  const routeLanguage = route.params.language;
+  const { data: book, isFetched: bookFetched } = useBook(bookId);
   const userId = useAuthStore(state => state.userId);
   const s = useStrings();
 
@@ -204,11 +211,17 @@ function BookReader() {
   const isKept = useBookKept(bookId);
   const removeDownload = useRemoveDownload();
   const bookTitle = book?.title?.trim() || s.reader.fallbackTitle;
+  // Prefer the live detail row; fall back to the route hint so free titles
+  // that open before useBook lands still fold the right way on first paint.
+  const language = resolveReaderLanguage(book?.language, routeLanguage);
   // Which way the book is bound, which is which way its pages fold: a book
   // recorded as Urdu or Arabic opens from the right and turns forward to the
   // right. Every other book — English, or with no language recorded — turns
   // exactly as it always has.
-  const rtl = readsRightToLeft(book?.language);
+  const rtl = readsRightToLeft(language);
+  // Mount the flipper only once binding is known (route hint or settled query).
+  // A null language after fetch still mounts with English binding by policy.
+  const bindingReady = isReaderBindingReady(routeLanguage, bookFetched);
   // The zoom the reader asked for. The document view follows it, never the
   // other way round, so the controls can never end up describing a zoom that
   // is not the one on screen.
@@ -887,13 +900,13 @@ function BookReader() {
         onBack={() => navigation.goBack()}
         onOpenMenu={settingsSheet.open}
       >
-        {pdfSource && entered ? (
+        {pdfSource && entered && bindingReady ? (
           <ReaderBoundary>
             <BookPageFlip
               ref={flipRef}
-              // Keyed on the start page as well: a newer position that lands
-              // while the file is still loading reopens it there, once.
-              key={`${bookId}:${startPage}`}
+              // Keyed on binding too: a late language correction remounts
+              // cleanly instead of mutating enableRTL on a live pager.
+              key={`${bookId}:${startPage}:${rtl ? 'rtl' : 'ltr'}`}
               source={pdfSource}
               initialPage={startPage}
               scale={controlScale}
@@ -924,6 +937,9 @@ function BookReader() {
         <ReaderStageSkeleton
           ready={!isLoading}
           progress={loadProgress}
+          status={
+            loadProgress >= TRANSFER_SHARE ? s.reader.preparingPages : null
+          }
           onFinished={hideLoader}
         />
       ) : null}

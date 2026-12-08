@@ -26,6 +26,7 @@ import {
   UrduText,
 } from '@/components/ui';
 import { useStrings } from '@/i18n';
+import type { BookLanguage } from '@/services/api/types';
 import { layout, radius } from '@/theme/palette';
 import { fontSize } from '@/theme/typography';
 import { useTheme } from '@/theme/ThemeContext';
@@ -44,6 +45,8 @@ export type BookSummary = {
   coverColor?: string;
   coverColorDark?: string;
   isPremium?: boolean;
+  /** Recorded language when the list row carried one. */
+  language?: BookLanguage | null;
   /** Set when the reader already has access. */
   inLibrary?: boolean;
   /** Titles that lead in Nastaliq rather than Latin. */

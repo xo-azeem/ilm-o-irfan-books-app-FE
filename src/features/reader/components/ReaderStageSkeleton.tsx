@@ -18,8 +18,10 @@ import {
   CircularProgressTrack,
   CircularProgressValueText,
 } from '@/components/ui/CircularProgress';
+import { Text } from '@/components/ui';
 import { useReaderSurface } from '@/features/reader/useReaderSurface';
 import { useStrings } from '@/i18n';
+import { fontSize } from '@/theme/typography';
 
 const EXIT_MS = 220;
 const COMPLETE_HOLD_MS = 180;
@@ -29,12 +31,15 @@ const TIMING = { reduceMotion: ReduceMotion.System } as const;
 type ReaderStageSkeletonProps = {
   ready?: boolean;
   progress?: number | null;
+  /** Under the ring — e.g. preparing pages after the file has arrived. */
+  status?: string | null;
   onFinished?: () => void;
 };
 
 export const ReaderStageSkeleton = memo(function ReaderStageSkeleton({
   ready = false,
   progress = null,
+  status = null,
   onFinished,
 }: ReaderStageSkeletonProps) {
   const surface = useReaderSurface();
@@ -103,7 +108,7 @@ export const ReaderStageSkeleton = memo(function ReaderStageSkeleton({
       // flash of another colour between tapping a book and reading it.
       style={[styles.wrap, { backgroundColor: surface.stage }, overlayStyle]}
       accessibilityRole="progressbar"
-      accessibilityLabel={s.reader.loadingBook}
+      accessibilityLabel={status ?? s.reader.loadingBook}
       accessibilityState={{ busy: !ready }}
     >
       <View style={styles.center} pointerEvents="none">
@@ -120,6 +125,15 @@ export const ReaderStageSkeleton = memo(function ReaderStageSkeleton({
           </CircularProgressIndicator>
           <CircularProgressValueText />
         </CircularProgress>
+        {status ? (
+          <Text
+            size={fontSize.caption}
+            leading={1.3}
+            style={[styles.status, { color: surface.ink }]}
+          >
+            {status}
+          </Text>
+        ) : null}
       </View>
     </Animated.View>
   );
@@ -139,5 +153,10 @@ const styles = StyleSheet.create({
   center: {
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  status: {
+    marginTop: 14,
+    opacity: 0.72,
+    textAlign: 'center',
   },
 });

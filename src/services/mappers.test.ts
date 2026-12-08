@@ -105,6 +105,7 @@ describe('catalog mappers', () => {
         currency: 'USD',
         format: 'Digital edition',
         is_premium: false,
+        language: 'urdu',
         description: 'A classic of the spiritual sciences.',
       },
       'https://example.test/ihya.webp',
@@ -116,6 +117,7 @@ describe('catalog mappers', () => {
     assert.equal(book.price, 0);
     assert.equal(book.coverUrl, 'https://example.test/ihya.webp');
     assert.equal(book.isPremium, false);
+    assert.equal(book.language, 'urdu');
     assert.equal(book.rating, 4.9);
   });
 

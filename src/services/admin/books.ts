@@ -14,7 +14,7 @@ import {
 export const BOOK_LIST_COLUMNS =
   'id,slug,title,author_id,author_name,genre,tag,tags,rating,rating_count,' +
   'price_cents,currency,format,cover_path,cover_color,cover_color_dark,pdf_path,' +
-  'file_size_bytes,read_time_minutes,is_premium,is_published,published_at,' +
+  'file_size_bytes,read_time_minutes,language,is_premium,is_published,published_at,' +
   'created_at,updated_at,category_ids,collection_ids,reader_count,download_count,wishlist_count,' +
   'upload_batch_id';
 
@@ -36,9 +36,14 @@ export type AdminBookPage = {
 };
 
 export function normalizeBookRow(row: Record<string, unknown>): AdminBookRow {
+  const language = row.language;
   return {
     ...(row as AdminBookRow),
     upload_batch_id: (row.upload_batch_id as string | null) ?? null,
+    language:
+      language === 'urdu' || language === 'english' || language === 'arabic'
+        ? language
+        : null,
     rating: num(row.rating),
     tags: (row.tags as string[] | null) ?? [],
     category_ids: (row.category_ids as string[] | null) ?? [],
@@ -231,6 +236,7 @@ function bookPayload(input: AdminBookInput) {
     price_cents: Math.max(0, Math.round(input.price_cents)),
     currency: input.currency.trim().toUpperCase() || 'PKR',
     format: input.format.trim() || 'Digital edition',
+    language: input.language,
     is_premium: input.is_premium,
     is_published: input.is_published,
     // published_at is stamped by a database trigger.
@@ -298,6 +304,7 @@ export async function duplicateAdminBook(id: string): Promise<string> {
     price_cents: source.price_cents,
     currency: source.currency,
     format: source.format,
+    language: source.language,
     is_premium: source.is_premium,
     is_published: false,
     category_ids: source.category_ids,

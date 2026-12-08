@@ -146,6 +146,7 @@ export const adminLibrary: typeof en = {
   book: {
     titleRequired: 'عنوان ضروری ہے۔',
     chooseAuthor: 'مصنف چنیں۔',
+    chooseLanguage: 'زبان چنیں۔',
     slugTaken: 'یہ لنک پہلے ہی کوئی اور کتاب استعمال کر رہی ہے۔',
     enterNumber: 'عدد درج کریں۔',
     enterMinutes: 'منٹ عدد میں درج کریں۔',
@@ -157,6 +158,7 @@ export const adminLibrary: typeof en = {
     fixFields: 'نشان زدہ فیلڈز درست کریں۔',
     checklist: {
       identity: 'عنوان اور مصنف',
+      language: 'زبان',
       description: 'تفصیل',
       category: 'کم از کم ایک زمرہ',
       pdf: 'کتاب کی PDF',
@@ -166,6 +168,7 @@ export const adminLibrary: typeof en = {
       upload: 'اپ لوڈ',
     },
     needsPdf: 'PDF درکار ہے',
+    needsLanguage: 'زبان درکار ہے',
     fixAbove: 'اوپر کی فیلڈز درست کریں',
     batch: 'بیچ',
     library: 'لائبریری',
@@ -234,6 +237,11 @@ export const adminLibrary: typeof en = {
     premium: 'پریمیم',
     premiumHint: 'صرف رکن PDF کھول سکتے ہیں۔ مفت کتابیں سب کے لیے کھلتی ہیں۔',
     details: 'تفصیلات',
+    language: 'کتاب کی زبان',
+    languages: { urdu: 'اردو', english: 'انگریزی', arabic: 'عربی' },
+    languageHint:
+      'ضروری ہے۔ Supabase میں books.language کے طور پر محفوظ ہوتی ہے۔ اردو/عربی بائیں→دائیں پلٹتی ہیں؛ انگریزی دائیں→بائیں۔',
+    languageSection: 'یہ کتاب کس زبان میں ہے؟',
     genre: 'صنف',
     genrePlaceholder: 'اسلامیات',
     badge: 'بیج',

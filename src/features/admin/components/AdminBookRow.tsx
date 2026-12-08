@@ -44,8 +44,12 @@ function AdminBookRowBase({
   const s = useStrings();
   const missingPdf = !book.pdf_path;
   const missingCover = !book.cover_path;
-  const blocked = missingPdf || missingCover;
+  const missingLanguage = !book.language;
+  const blocked = missingPdf || missingCover || missingLanguage;
   const isUrdu = isUrduTitle(book.title);
+  const languageLabel = book.language
+    ? s.admin.ui.languages[book.language]
+    : null;
 
   // The selection row is the same book, read faster: the check leads, the
   // cover keeps the row recognisable, and the status is the same tags the
@@ -117,6 +121,11 @@ function AdminBookRowBase({
               tone={book.is_premium ? 'premium' : 'neutral'}
               small
             />
+            {languageLabel ? (
+              <AdminTag label={languageLabel} tone="neutral" small />
+            ) : (
+              <AdminTag label={s.admin.ui.noLanguage} tone="warning" small />
+            )}
             {missingPdf ? (
               <AdminTag label={s.admin.ui.noPdf} tone="warning" small />
             ) : null}
@@ -179,7 +188,12 @@ function AdminBookRowBase({
           {missingCover ? (
             <AdminTag label={s.admin.ui.noCover} tone="warning" />
           ) : null}
-          {!blocked ? (
+          {missingLanguage ? (
+            <AdminTag label={s.admin.ui.noLanguage} tone="warning" />
+          ) : languageLabel ? (
+            <AdminTag label={languageLabel} tone="neutral" />
+          ) : null}
+          {!missingPdf && !missingCover ? (
             <AdminTag
               label={book.is_premium ? s.admin.ui.premium : s.admin.ui.free}
               tone={book.is_premium ? 'premium' : 'neutral'}
@@ -197,7 +211,9 @@ function AdminBookRowBase({
           {blocked
             ? missingPdf
               ? s.admin.ui.addPdfToPublish
-              : s.admin.ui.addCoverToFinish
+              : missingLanguage
+                ? s.admin.ui.addLanguageToPublish
+                : s.admin.ui.addCoverToFinish
             : `${book.reader_count} readers · ${book.download_count} downloads · ${formatBytes(
                 book.file_size_bytes,
               )}`}

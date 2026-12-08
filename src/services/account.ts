@@ -253,6 +253,7 @@ function cardToBook(card: LibraryBookCard): CatalogBook {
       currency: null,
       format: null,
       is_premium: card.is_premium,
+      language: card.language ?? null,
     },
     coverUrlFor(card),
   );

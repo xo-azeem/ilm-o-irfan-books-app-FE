@@ -548,18 +548,27 @@ export const BookPageFlip = memo(
      * The first picture of a load. The document view says so once per load;
      * a deadline says so for it if it does not, so the loader never waits on
      * a signal that is not coming.
+     *
+     * Announced at most once per expectRender cycle — the loader lifts on the
+     * first paint and must not wait for a page-fit remount (a second full
+     * Pdfium load) that can take seconds on large books.
      */
     const renderDeadlineRef = useRef<ReturnType<typeof setTimeout> | null>(
       null,
     );
+    const announcedRenderRef = useRef(false);
     const announceRender = useCallback(() => {
-      if (renderDeadlineRef.current == null) return;
-      clearTimeout(renderDeadlineRef.current);
-      renderDeadlineRef.current = null;
+      if (announcedRenderRef.current) return;
+      announcedRenderRef.current = true;
+      if (renderDeadlineRef.current != null) {
+        clearTimeout(renderDeadlineRef.current);
+        renderDeadlineRef.current = null;
+      }
       handlers.current.onRender?.();
     }, []);
 
     const expectRender = useCallback(() => {
+      announcedRenderRef.current = false;
       if (renderDeadlineRef.current != null) {
         clearTimeout(renderDeadlineRef.current);
       }
@@ -570,26 +579,20 @@ export const BookPageFlip = memo(
     }, [announceRender]);
 
     /**
-     * The page is on screen. Before the loader lifts, its margins are read
-     * and the fill is set to them — which changes the box, remounts the
-     * document view at the new width, and brings a second render, announced
-     * then. Only a first open of a book takes that road; later opens start
-     * at the width learnt here.
+     * The page is on screen. Lift the loader immediately, then learn margins
+     * in the background. A first open may still remount at a better width;
+     * that remount must not hold the skeleton — the reader already has a page.
      *
      * The first picture of a page can come back blank: the document view
      * says it has drawn before the frame is composited, and a picture with
-     * no ink in it teaches nothing. That used to leave the book at its
-     * default width for the whole session — the margins a reader saw only
-     * correct themselves when something else remounted the view. So a
-     * measurement that learnt nothing is tried again, a beat later, while
-     * the loader is still up and nothing is on screen to jump.
+     * no ink in it teaches nothing. Retries still run after the loader is
+     * gone so later opens start at the learnt width.
      */
-    const fillRef = useRef(fillLimit);
-    fillRef.current = fillLimit;
     const measureTriesRef = useRef(0);
     const measureTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const handleRendered = useCallback(() => {
-      const before = fillRef.current;
+      announceRender();
+
       const attempt = () => {
         measureTimerRef.current = null;
         void measureNow(true).then(learnt => {
@@ -599,17 +602,10 @@ export const BookPageFlip = memo(
             return;
           }
           measureTriesRef.current = 0;
-          if (Math.abs(fillRef.current - before) < 1e-6) {
-            announceRender();
-          } else {
-            // Growing: the view is about to be mounted again at the new
-            // width, and that load gets its own deadline.
-            expectRender();
-          }
         });
       };
       attempt();
-    }, [announceRender, expectRender, measureNow]);
+    }, [announceRender, measureNow]);
     useEffect(
       () => () => {
         if (measureTimerRef.current) clearTimeout(measureTimerRef.current);

@@ -76,6 +76,7 @@ function toSummary(book: CatalogBook): BookSummary {
     coverColor: book.coverColor,
     coverColorDark: book.coverColorDark,
     isPremium: book.isPremium,
+    language: book.language,
     // Home draws the same covers as Discover and Library, so it has to make the
     // same script call — without this every Urdu title falls back to DM Sans.
     isUrdu: isUrduTitle(book.title),
@@ -159,10 +160,15 @@ export function HomeScreen() {
   );
 
   const readBook = useCallback(
-    (book: { id: string; isPremium?: boolean }) =>
+    (book: {
+      id: string;
+      isPremium?: boolean;
+      language?: BookSummary['language'];
+    }) =>
       navigation.navigate(ROUTES.BOOK_READER, {
         bookId: book.id,
         isPremium: book.isPremium,
+        language: book.language,
       }),
     [navigation],
   );
@@ -257,6 +263,7 @@ export function HomeScreen() {
       navigation.navigate(ROUTES.BOOK_READER, {
         bookId: slide.bookId,
         isPremium,
+        language: slide.language,
       });
     },
     [canOpenBooks, navigation, openMembership, reason, s],

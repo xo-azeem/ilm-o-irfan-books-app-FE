@@ -49,6 +49,7 @@ function toSummary(
     coverColor: book.coverColor,
     coverColorDark: book.coverColorDark,
     isPremium: book.isPremium,
+    language: book.language,
     inLibrary: true,
     isUrdu: isUrduTitle(book.title),
     ...extra,
@@ -150,8 +151,11 @@ export function LibraryScreen() {
   // the reader's own, and the membership is checked by the reader itself, at
   // the door, with the way to renew — never here, and never by hiding a book.
   const openBook = useCallback(
-    (book: { id: string }) =>
-      navigation.navigate(ROUTES.BOOK_READER, { bookId: book.id }),
+    (book: { id: string; language?: BookSummary['language'] }) =>
+      navigation.navigate(ROUTES.BOOK_READER, {
+        bookId: book.id,
+        language: book.language,
+      }),
     [navigation],
   );
 

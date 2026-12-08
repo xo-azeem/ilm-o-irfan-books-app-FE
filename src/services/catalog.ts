@@ -113,11 +113,11 @@ const iconByKey: Record<string, LucideIcon> = {
  * it would fail on a project whose migrations have not been applied yet.
  */
 const LIST_FIELDS =
-  'id,title,author_name,cover_path,cover_color,cover_color_dark,rating,tag,genre,read_time_minutes,price_cents,currency,format,is_premium';
+  'id,title,author_name,cover_path,cover_color,cover_color_dark,rating,tag,genre,read_time_minutes,price_cents,currency,format,is_premium,language';
 
 /** The `books` columns the fallback needs when it wants a description too. */
 const DETAIL_FIELDS =
-  'id,title,description,cover_path,cover_color,cover_color_dark,rating,tag,genre,read_time_minutes,price_cents,currency,format,is_premium,authors(name)';
+  'id,title,description,cover_path,cover_color,cover_color_dark,rating,tag,genre,read_time_minutes,price_cents,currency,format,is_premium,language,authors(name)';
 
 /**
  * The pool the new-arrivals rail falls back to when the feed is short.
@@ -323,6 +323,11 @@ export type CatalogSlide = {
   author: string;
   rating?: number;
   isPremium: boolean;
+  /**
+   * Recorded language when the slide's book carried one. Passed into the
+   * reader so the first flip uses the right binding without waiting on detail.
+   */
+  language?: BookLanguage | null;
 };
 
 function toSlide(row: CarouselSlideRow): CatalogSlide {
@@ -348,6 +353,7 @@ function toSlide(row: CarouselSlideRow): CatalogSlide {
     author: authorName(row.author_name),
     rating: asNumber(row.rating),
     isPremium: isPremiumFlag(row.is_premium),
+    language: row.language ?? null,
   };
 }
 
@@ -427,6 +433,7 @@ export function slideFromFreeBook(book: CatalogBook): CatalogSlide {
     author: book.author,
     rating: book.rating,
     isPremium: false,
+    language: book.language,
   };
 }
 

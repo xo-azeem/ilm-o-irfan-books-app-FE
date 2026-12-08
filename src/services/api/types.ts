@@ -241,6 +241,8 @@ export type CarouselSlideRow = {
   coverUrl?: string | null;
   rating: number | string | null;
   is_premium: boolean;
+  /** `books.language` when the carousel payload includes it. */
+  language?: BookLanguage | null;
 };
 
 /**
@@ -764,6 +766,8 @@ export type LibraryBookCard = {
   genre: string | null;
   is_premium: boolean;
   read_time_minutes: number | null;
+  /** Present when the library card payload includes `books.language`. */
+  language?: BookLanguage | null;
   author?: { name: string | null } | { name: string | null }[] | null;
 };
 

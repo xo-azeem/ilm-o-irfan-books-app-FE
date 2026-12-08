@@ -28,6 +28,7 @@ function toSummary(book: CatalogBook, inLibrary: boolean): BookSummary {
     coverColor: book.coverColor,
     coverColorDark: book.coverColorDark,
     isPremium: book.isPremium,
+    language: book.language,
     inLibrary,
     isUrdu: isUrduTitle(book.title),
     meta: book.author ? `${book.author} · ${book.readTime}` : book.readTime,

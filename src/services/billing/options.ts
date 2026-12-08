@@ -10,6 +10,8 @@
  *   · the price on a row is always the store's `priceString`. `plans.price_cents`
  *     is never read here, and deliberately is not even accepted as an input —
  *     the only number the reader is ever shown is the one the store will charge.
+ *   · when a yearly package is in the offering, that row is `recommended`;
+ *     otherwise the default plan code is (webhook product-match fallback).
  */
 
 /** The fields of a store package this module needs. */
@@ -144,9 +146,8 @@ export function buildMembershipRows<P extends PackageLike, T extends PlanLike>(
   defaultPlanCode: string,
   store: BillingStore = 'unknown',
 ): MembershipRow<P>[] {
-  return packages.map(item => {
+  const mapped = packages.map(item => {
     const plan = planForPackage(item, plans, defaultPlanCode, store);
-
     return {
       id: item.id,
       name: plan?.name ?? item.title,
@@ -156,9 +157,21 @@ export function buildMembershipRows<P extends PackageLike, T extends PlanLike>(
       features: featuresOf(plan),
       period: item.period,
       purchasable: item,
-      recommended: plan?.code === defaultPlanCode,
+      planCode: plan?.code ?? null,
     };
   });
+
+  // Prefer yearly when the offering sells one — better value than monthly.
+  // Fallback stays the default plan code so a monthly-only offering still
+  // badges correctly; that code is also the webhook's product-match fallback.
+  const recommendYear = mapped.some(row => row.interval === 'year');
+
+  return mapped.map(({ planCode, ...row }) => ({
+    ...row,
+    recommended: recommendYear
+      ? row.interval === 'year'
+      : planCode === defaultPlanCode,
+  }));
 }
 
 /**

@@ -150,6 +150,7 @@ export const adminLibrary = {
   book: {
     titleRequired: 'A title is required.',
     chooseAuthor: 'Choose an author.',
+    chooseLanguage: 'Choose a language.',
     slugTaken: 'Another title already uses this link.',
     enterNumber: 'Enter a number.',
     enterMinutes: 'Enter minutes as a number.',
@@ -161,6 +162,7 @@ export const adminLibrary = {
     fixFields: 'Fix the highlighted fields.',
     checklist: {
       identity: 'Title and author',
+      language: 'Language',
       description: 'Description',
       category: 'At least one category',
       pdf: 'Book PDF',
@@ -170,6 +172,7 @@ export const adminLibrary = {
       upload: 'Upload',
     },
     needsPdf: 'needs a PDF',
+    needsLanguage: 'needs a language',
     fixAbove: 'fix the fields above',
     batch: 'Batch',
     library: 'Library',
@@ -240,6 +243,11 @@ export const adminLibrary = {
     premiumHint:
       'Only subscribers can open the PDF. Free titles open for everyone.',
     details: 'Details',
+    language: 'Book language',
+    languages: { urdu: 'Urdu', english: 'English', arabic: 'Arabic' },
+    languageHint:
+      'Required. Saved to Supabase as books.language. Urdu/Arabic books flip left→right; English flips right→left.',
+    languageSection: 'Which language is this book?',
     genre: 'Genre',
     genrePlaceholder: 'Islamic Studies',
     badge: 'Badge',

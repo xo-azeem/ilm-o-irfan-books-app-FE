@@ -46,3 +46,25 @@ export function readsRightToLeft(
 ): boolean {
   return language === 'urdu' || language === 'arabic';
 }
+
+/**
+ * Language the reader uses for binding: live detail first, then the route
+ * hint from Discovery/detail/library so the first flip is already correct.
+ */
+export function resolveReaderLanguage(
+  bookLanguage: BookLanguage | null | undefined,
+  routeLanguage: BookLanguage | null | undefined,
+): BookLanguage | null {
+  return bookLanguage ?? routeLanguage ?? null;
+}
+
+/**
+ * True once the reader knows which way to bind — either the opener passed a
+ * language (including explicit `null`) or `useBook` has settled.
+ */
+export function isReaderBindingReady(
+  routeLanguage: BookLanguage | null | undefined,
+  bookFetched: boolean,
+): boolean {
+  return routeLanguage !== undefined || bookFetched;
+}

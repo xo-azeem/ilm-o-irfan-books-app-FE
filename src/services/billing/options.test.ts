@@ -206,7 +206,27 @@ describe('building the paywall rows', () => {
 
     assert.equal(second.name, 'Monthly');
     assert.equal(second.priceString, 'Rs 490.00');
-    assert.equal(second.recommended, true);
+    assert.equal(first.recommended, true);
+    assert.equal(second.recommended, false);
+  });
+
+  it('recommends yearly when both packages are offered', () => {
+    const rows = buildMembershipRows([monthly, yearly], plans, DEFAULT_CODE);
+
+    assert.deepEqual(
+      rows.map(row => [row.interval, row.recommended]),
+      [
+        ['month', false],
+        ['year', true],
+      ],
+    );
+  });
+
+  it('recommends the default plan when there is no yearly package', () => {
+    const [row] = buildMembershipRows([monthly], plans, DEFAULT_CODE);
+
+    assert.equal(row.recommended, true);
+    assert.equal(row.interval, 'month');
   });
 
   it('keeps the store order, so the admin decides how plans are listed', () => {

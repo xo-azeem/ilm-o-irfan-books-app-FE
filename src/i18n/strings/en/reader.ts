@@ -16,6 +16,8 @@ export const reader = {
     'The book could not be saved for offline reading. Please try again.',
   showReadingControls: 'Show reading controls',
   loadingBook: 'Loading book',
+  /** After the file is local — Pdfium is preparing pages. */
+  preparingPages: 'Preparing pages…',
   closeTheBook: 'Close the book',
   readingOptions: 'Reading options',
   pageShort: (page: number, total: number) => `P. ${page} OF ${total}`,

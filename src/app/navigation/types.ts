@@ -6,6 +6,7 @@ import type {
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import type { ProfileStackParamList } from '@/features/profile/navigation/types';
+import type { BookLanguage } from '@/services/api/types';
 
 export type AuthReturnTo = {
   bookId: string;
@@ -42,8 +43,14 @@ export type RootStackParamList = {
   /**
    * `isPremium: false` lets a free title open without membership even when
    * `book-detail` is slow or still reports premium — Discovery already knew.
+   * `language` seeds page-turn binding on the first frame when the opener
+   * already had a catalog row; the reader still prefers `useBook` once it lands.
    */
-  BookReader: { bookId: string; isPremium?: boolean };
+  BookReader: {
+    bookId: string;
+    isPremium?: boolean;
+    language?: BookLanguage | null;
+  };
   /**
    * One of the two handles, never both — `collection-books` rejects that. The
    * title is not carried here: the endpoint sends the collection back with the

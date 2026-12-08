@@ -19,6 +19,8 @@ export type AdminDashboardStats = {
   downloads_7d: number;
 };
 
+export type AdminBookLanguage = 'urdu' | 'english' | 'arabic';
+
 export type AdminBookRow = {
   id: string;
   slug: string;
@@ -39,6 +41,11 @@ export type AdminBookRow = {
   pdf_path: string | null;
   file_size_bytes: number | null;
   read_time_minutes: number | null;
+  /**
+   * Recorded language of the work. Null until an operator sets it; publish
+   * requires a value so the reader can bind pages correctly.
+   */
+  language: AdminBookLanguage | null;
   is_premium: boolean;
   is_published: boolean;
   published_at: string | null;
@@ -74,6 +81,8 @@ export type AdminBookInput = {
   price_cents: number;
   currency: string;
   format: string;
+  /** Required before publish; drafts may still be null. */
+  language: AdminBookLanguage | null;
   is_premium: boolean;
   is_published: boolean;
   category_ids: string[];

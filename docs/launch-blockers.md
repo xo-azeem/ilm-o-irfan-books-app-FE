@@ -204,13 +204,18 @@ nothing to sell until the products exist in each store.
    → In-App Purchase) and upload it to RevenueCat → the iOS app → App Store
    Connect API.
 3. **Play Console**: the app → Monetise → Subscriptions → create product
-   **ID `premium_monthly`** with a base plan (monthly, auto-renewing). Link a
-   Google Cloud service account with Play Developer API access and paste its
-   JSON into RevenueCat → the Android app → Play Store credentials.
-4. **RevenueCat**: Products → import both `premium_monthly` products →
+   **ID `premium_monthly`** with a base plan (monthly, auto-renewing). Also
+   create **ID `premium_yearly`** with base plan **`yearly`** (1 year,
+   auto-renewing). Charged regional prices for yearly: **PKR 9,500**
+   (Pakistan), **USD 100** (other countries); list reference ₨12,000 / $120.
+   Link a Google Cloud service account with Play Developer API access and paste
+   its JSON into RevenueCat → the Android app → Play Store credentials.
+4. **RevenueCat**: Products → import `premium_monthly` and `premium_yearly` →
    Entitlements → create the entitlement whose identifier matches the
    backend's `REVENUECAT_ENTITLEMENT_ID` (from `Ilm-o-Irfan-App-BE/.env`) →
-   attach both products → Offerings → default offering with a monthly package.
+   attach **both** products to the **same** entitlement → Offerings → default
+   offering with a monthly package **and** an annual package. Full checklist:
+   [`docs/yearly-subscription-setup.md`](yearly-subscription-setup.md).
 5. **RevenueCat webhook**: Integrations → Webhooks → URL
    `https://rwnmckrepvycydmtgvcq.supabase.co/functions/v1/revenuecat-webhook`,
    Authorization header = the backend's `REVENUECAT_WEBHOOK_AUTH`. (The
@@ -236,9 +241,12 @@ nothing to sell until the products exist in each store.
    covers the case where the Test Store's packages match no admin plan: the
    screen offers RevenueCat's own dashboard paywall
    (`react-native-purchases-ui`, `presentHostedPaywall`) instead of nothing.
-7. **Verify:** Profile → Subscription shows the monthly price from the store
-   (never a hard-coded one); a sandbox purchase flips `canAccessPremium` and
-   the backend's `entitlements-status` shows the row.
+7. **Verify:** Profile → Subscription shows monthly and yearly prices from the
+   store (never hard-coded); yearly is recommended when both are offered; a
+   sandbox purchase flips `canAccessPremium` and the backend's
+   `entitlements-status` shows the row. Ensure a `plans` row with code
+   `premium_yearly` and `play_store_product_id` `premium_yearly` exists (see
+   yearly setup doc).
 
 ---
 

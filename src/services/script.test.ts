@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { isUrduTitle, readsRightToLeft, scriptOf } from './script';
+import {
+  isReaderBindingReady,
+  isUrduTitle,
+  readsRightToLeft,
+  resolveReaderLanguage,
+  scriptOf,
+} from './script';
 
 describe('scriptOf', () => {
   it('tells Arabic script from Latin', () => {
@@ -39,5 +45,34 @@ describe('readsRightToLeft', () => {
     assert.equal(isUrduTitle('Jannat Ki Talash'), false);
     assert.equal(readsRightToLeft('english'), false);
     assert.equal(isUrduTitle('تفسیر'), true);
+  });
+});
+
+describe('resolveReaderLanguage / isReaderBindingReady', () => {
+  it('prefers detail language over the route hint', () => {
+    assert.equal(resolveReaderLanguage('english', 'urdu'), 'english');
+    assert.equal(resolveReaderLanguage(null, 'urdu'), 'urdu');
+    assert.equal(resolveReaderLanguage(undefined, 'arabic'), 'arabic');
+    assert.equal(resolveReaderLanguage(undefined, undefined), null);
+  });
+
+  it('is ready from a route hint before useBook settles', () => {
+    assert.equal(isReaderBindingReady('urdu', false), true);
+    assert.equal(isReaderBindingReady(null, false), true);
+    assert.equal(isReaderBindingReady(undefined, false), false);
+    assert.equal(isReaderBindingReady(undefined, true), true);
+  });
+
+  it('maps resolved language to the correct first-paint binding', () => {
+    // Free Urdu CTA: route carries language before detail lands.
+    assert.equal(
+      readsRightToLeft(resolveReaderLanguage(undefined, 'urdu')),
+      true,
+    );
+    // English detail with no route hint.
+    assert.equal(
+      readsRightToLeft(resolveReaderLanguage('english', undefined)),
+      false,
+    );
   });
 });

@@ -13,6 +13,7 @@ import {
   UrduText,
 } from '@/components/ui';
 import { useStrings } from '@/i18n';
+import type { BookLanguage } from '@/services/api/types';
 import { radius } from '@/theme/palette';
 import { fontSize } from '@/theme/typography';
 import { useTheme } from '@/theme/ThemeContext';
@@ -43,6 +44,8 @@ export type HeroSlide = {
   rating?: number;
   /** false = free for signed-in readers; true/undefined = membership. */
   isPremium?: boolean;
+  /** Recorded language when known — handed to the reader for first-paint binding. */
+  language?: BookLanguage | null;
   /** The headline leads in Nastaliq rather than Latin. */
   isUrdu?: boolean;
 };

@@ -138,6 +138,7 @@ export function BookDetailScreen() {
     navigation.navigate(ROUTES.BOOK_READER, {
       bookId: book.id,
       isPremium: book.isPremium,
+      language: book.language,
     });
   }, [
     book,

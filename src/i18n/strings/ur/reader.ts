@@ -18,6 +18,7 @@ export const reader: typeof en = {
     'کتاب آف لائن مطالعے کے لیے محفوظ نہیں ہو سکی۔ براہِ کرم دوبارہ کوشش کریں۔',
   showReadingControls: 'مطالعے کے کنٹرول دکھائیں',
   loadingBook: 'کتاب لوڈ ہو رہی ہے',
+  preparingPages: 'صفحات تیار ہو رہے ہیں…',
   closeTheBook: 'کتاب بند کریں',
   readingOptions: 'مطالعے کے اختیارات',
   pageShort: (page, total) => `صفحہ ${page} از ${total}`,

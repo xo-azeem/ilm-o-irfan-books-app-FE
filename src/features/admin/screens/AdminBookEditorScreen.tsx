@@ -82,6 +82,7 @@ import {
   validateCoverSize,
   validatePdfSize,
   type AdminBookInput,
+  type AdminBookLanguage,
 } from '@/services/admin';
 import { coverColors as COVER_RAMP, palette } from '@/theme/palette';
 import { useTheme } from '@/theme/ThemeContext';
@@ -90,6 +91,7 @@ import type { AdminLibraryStackParamList } from '../navigation/types';
 import { useStrings } from '@/i18n';
 
 const CURRENCIES = ['PKR', 'USD', 'GBP', 'EUR'];
+const BOOK_LANGUAGES: AdminBookLanguage[] = ['urdu', 'english', 'arabic'];
 const DESCRIPTION_MAX = 600;
 
 type FormState = {
@@ -109,6 +111,7 @@ type FormState = {
   price: string;
   currency: string;
   format: string;
+  language: AdminBookLanguage | null;
   isPremium: boolean;
   isPublished: boolean;
   categoryIds: string[];
@@ -132,6 +135,7 @@ const EMPTY: FormState = {
   price: '0',
   currency: 'PKR',
   format: 'Digital edition',
+  language: null,
   isPremium: true,
   isPublished: false,
   categoryIds: [],
@@ -220,6 +224,7 @@ export function AdminBookEditorScreen() {
       price: String((existing.price_cents ?? 0) / 100),
       currency: existing.currency,
       format: existing.format,
+      language: existing.language,
       isPremium: existing.is_premium,
       isPublished: existing.is_published,
       categoryIds: existing.category_ids,
@@ -275,6 +280,8 @@ export function AdminBookEditorScreen() {
         ? words.enterMinutes
         : null,
   };
+  /** Language is required to publish, not to save a draft. */
+  const languageError = !form.language ? words.chooseLanguage : null;
   const hasErrors = Object.values(errors).some(Boolean);
 
   const handleCover = async () => {
@@ -375,6 +382,7 @@ export function AdminBookEditorScreen() {
     price_cents: Math.round((Number(form.price) || 0) * 100),
     currency: form.currency,
     format: form.format,
+    language: form.language,
     is_premium: form.isPremium,
     is_published: isPublished,
     category_ids: form.categoryIds,
@@ -386,9 +394,13 @@ export function AdminBookEditorScreen() {
 
   const save = (isPublished: boolean, successMessage: string) => {
     setTouched(true);
-    if (hasErrors) {
+    if (hasErrors || (isPublished && languageError)) {
       toast.error(
-        errors.title ?? errors.author ?? errors.slug ?? words.fixFields,
+        errors.title ??
+          errors.author ??
+          (isPublished ? languageError : null) ??
+          errors.slug ??
+          words.fixFields,
       );
       return;
     }
@@ -426,6 +438,12 @@ export function AdminBookEditorScreen() {
       onAction: () => setShowAuthorPicker(true),
     },
     {
+      id: 'language',
+      label: words.checklist.language,
+      done: Boolean(form.language),
+      actionLabel: words.checklist.choose,
+    },
+    {
       id: 'description',
       label: words.checklist.description,
       done: form.description.trim().length > 0,
@@ -460,9 +478,11 @@ export function AdminBookEditorScreen() {
 
   const publishBlocker = !form.pdfPath
     ? words.needsPdf
-    : hasErrors
-      ? words.fixAbove
-      : null;
+    : !form.language
+      ? words.needsLanguage
+      : hasErrors
+        ? words.fixAbove
+        : null;
   const pdfName = form.pdfPath ? form.pdfPath.split('/').pop() : null;
 
   return (
@@ -591,6 +611,28 @@ export function AdminBookEditorScreen() {
                 onPress={() => setShowAuthorPicker(true)}
                 error={touched ? errors.author : null}
               />
+
+              <AdminCard>
+                <View style={styles.block}>
+                  <AdminSectionHeader title={words.languageSection} />
+                  <AdminLabel>{words.language}</AdminLabel>
+                  <View style={styles.wrap}>
+                    {BOOK_LANGUAGES.map(code => (
+                      <AdminChip
+                        key={code}
+                        label={words.languages[code]}
+                        selected={form.language === code}
+                        onPress={() => patch({ language: code })}
+                      />
+                    ))}
+                  </View>
+                  {touched && languageError ? (
+                    <AdminHelper tone="warning">{languageError}</AdminHelper>
+                  ) : (
+                    <AdminHelper>{words.languageHint}</AdminHelper>
+                  )}
+                </View>
+              </AdminCard>
 
               <AdminField
                 label={words.description}
